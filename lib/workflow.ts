@@ -24,18 +24,21 @@ const transitions = {
   cancel: { role: "creator", from: ["draft", "submitted"], to: "cancelled" },
 } satisfies Record<Action, { role: Role; from: Status[]; to: Status }>;
 
-export class WorkflowError extends Error {
-  constructor(
-    readonly code: "forbidden" | "not_found" | "invalid_transition" | "status_conflict",
-    message: string,
-  ) {
-    super(message);
-  }
+export type WorkflowCode = "forbidden" | "not_found" | "invalid_transition" | "status_conflict";
+
+export function workflowError(code: WorkflowCode, message: string) {
+  return Object.assign(new Error(message), { name: "WorkflowError", code });
+}
+
+export function isWorkflowError(error: unknown): error is ReturnType<typeof workflowError> {
+  return error instanceof Error && error.name === "WorkflowError" && "code" in error;
 }
 
 export function canView(request: WorkRequest, actor: Actor): boolean {
   if (request.workspaceId !== actor.workspaceId) return false;
-  return actor.role === "creator" ? request.createdBy === actor.id : request.status !== "draft";
+  return actor.role === "creator"
+    ? request.createdBy === actor.id
+    : request.status !== "draft" && request.status !== "cancelled";
 }
 
 export function nextStatus(request: WorkRequest, actor: Actor, action: Action): Status {
@@ -45,12 +48,12 @@ export function nextStatus(request: WorkRequest, actor: Actor, action: Action): 
     actor.role !== rule.role ||
     (rule.role === "creator" && request.createdBy !== actor.id)
   ) {
-    throw new WorkflowError("forbidden", "Your role cannot perform this action on this request.");
+    throw workflowError("forbidden", "Your role cannot perform this action on this request.");
   }
 
   const allowedStatuses: readonly Status[] = rule.from;
   if (!allowedStatuses.includes(request.status)) {
-    throw new WorkflowError("invalid_transition", `You cannot ${action} a ${request.status} request.`);
+    throw workflowError("invalid_transition", `You cannot ${action} a ${request.status} request.`);
   }
 
   return rule.to;
@@ -62,7 +65,7 @@ export function availableActions(request: WorkRequest, actor: Actor): Action[] {
       nextStatus(request, actor, action);
       return true;
     } catch (error) {
-      if (error instanceof WorkflowError) return false;
+      if (isWorkflowError(error)) return false;
       throw error;
     }
   });

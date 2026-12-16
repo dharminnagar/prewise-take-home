@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import type { RequestRepository } from "./repository.ts";
 import {
-  canView, nextStatus, publicRequest, WorkflowError,
+  canView, nextStatus, publicRequest, workflowError,
   type Action, type Actor, type RequestDraft, type WorkRequest,
 } from "./workflow.ts";
 
@@ -14,7 +14,7 @@ export async function listRequests(repository: RequestRepository, actor: Actor) 
 export async function getRequest(repository: RequestRepository, actor: Actor, id: string) {
   const request = await repository.find(actor.workspaceId, id);
   if (!request || !canView(request, actor)) {
-    throw new WorkflowError("not_found", "Request not found.");
+    throw workflowError("not_found", "Request not found.");
   }
   return request;
 }
@@ -23,7 +23,7 @@ export async function createRequest(
   repository: RequestRepository, actor: Actor, draft: RequestDraft,
 ) {
   if (actor.role !== "creator") {
-    throw new WorkflowError("forbidden", "Only creators can create a request.");
+    throw workflowError("forbidden", "Only creators can create a request.");
   }
 
   const now = new Date().toISOString();
@@ -41,7 +41,7 @@ export async function transitionRequest(
   const status = nextStatus(request, actor, action);
   const updated = await repository.move(request, status, new Date().toISOString());
   if (!updated) {
-    throw new WorkflowError("status_conflict", "The request changed. Refresh and try again.");
+    throw workflowError("status_conflict", "The request changed. Refresh and try again.");
   }
   return publicRequest(updated, actor);
 }
