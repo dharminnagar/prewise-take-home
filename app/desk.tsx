@@ -143,7 +143,7 @@ export function Desk({
           <div><h1>{role === "reviewer" ? "Review queue" : "Requests"}</h1>
             <p>{role === "reviewer" ? "Review submitted requests and record a decision." : "Create, submit, and track requests through review."}</p>
           </div>
-          {role === "creator" && <button className="button primary" type="button" onClick={startDraft}>+ New request</button>}
+          {role === "creator" && <button className="button primary" type="button" disabled={busy} onClick={startDraft}>+ New request</button>}
         </section>
         {error && <p role="alert" className="feedback error">{error}</p>}
         {notice && <p role="status" className="feedback success">{notice}</p>}
@@ -172,16 +172,16 @@ export function Desk({
                   <button className="quiet" type="button" onClick={() => void run(refresh)} disabled={busy}>Refresh</button>
                 </div>
                 <div className="filters" role="group" aria-label="Filter requests">
-                  <button type="button" aria-pressed={filter === "all"} onClick={() => setFilter("all")}>All</button>
+                  <button type="button" aria-pressed={filter === "all"} disabled={busy} onClick={() => setFilter("all")}>All</button>
                   {statuses.filter((status) => role === "creator" || (status !== "draft" && status !== "cancelled")).map((status) => (
-                    <button type="button" key={status} aria-pressed={filter === status} onClick={() => setFilter(status)}>{statusNames[status]}</button>
+                    <button type="button" key={status} aria-pressed={filter === status} disabled={busy} onClick={() => setFilter(status)}>{statusNames[status]}</button>
                   ))}
                 </div>
                 {visible.length ? (
                   <ul className="rows">
                     {visible.map((request) => (
                       <li key={request.id}>
-                        <button type="button" className="request-row" aria-pressed={selectedId === request.id}
+                        <button type="button" className="request-row" aria-pressed={selectedId === request.id} disabled={busy}
                           onClick={() => setSelectedId(request.id)}>
                           <span><small>{shortId(request.id)}</small><strong>{request.title}</strong></span>
                           <StatusBadge status={request.status} />

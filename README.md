@@ -2,6 +2,10 @@
 
 A small Next.js app for creating requests, submitting them for review, and recording decisions. The dashboard provides separate Creator and Reviewer views of the same demo workspace. Creators can write a request from scratch or turn rough notes into an editable draft.
 
+[Live demo](https://prewise-take-home.vercel.app) · [Captioned walkthrough](https://github.com/dharminnagar/prewise-take-home/releases/tag/v1.0.0)
+
+The public demo starts in no-credentials mode. It uses in-memory storage and local extraction rules. Supabase and model extraction can be enabled using the setup below.
+
 ## Local setup
 
 Use Node.js 22.18 or newer.
