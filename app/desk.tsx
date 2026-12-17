@@ -70,12 +70,11 @@ export function Desk({
 
   function switchRole(next: Role) {
     void run(async () => {
-      await callApi("/api/session", "POST", { role: next });
-      setRole(next);
-      setRequests([]);
+      const session = await callApi<{ role: Role; requests: RequestView[] }>("/api/session", "POST", { role: next });
+      setRole(session.role);
+      setRequests(session.requests);
       setSelectedId(null);
-      setFilter(next === "reviewer" ? "submitted" : "all");
-      await refresh();
+      setFilter(session.role === "reviewer" ? "submitted" : "all");
     });
   }
 
