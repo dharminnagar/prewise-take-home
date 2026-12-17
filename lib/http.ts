@@ -9,6 +9,7 @@ const workflowStatus = {
   not_found: 404,
   invalid_transition: 409,
   status_conflict: 409,
+  demo_capacity: 409,
 } as const;
 
 export function apiError(status: number, code: string, message: string, details?: ErrorDetails) {

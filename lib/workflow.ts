@@ -24,7 +24,7 @@ const transitions = {
   cancel: { role: "creator", from: ["draft", "submitted"], to: "cancelled" },
 } satisfies Record<Action, { role: Role; from: Status[]; to: Status }>;
 
-export type WorkflowCode = "forbidden" | "not_found" | "invalid_transition" | "status_conflict";
+export type WorkflowCode = "forbidden" | "not_found" | "invalid_transition" | "status_conflict" | "demo_capacity";
 
 export function workflowError(code: WorkflowCode, message: string) {
   return Object.assign(new Error(message), { name: "WorkflowError", code });

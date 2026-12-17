@@ -4,7 +4,7 @@ A small Next.js app for creating requests, submitting them for review, and recor
 
 [Live demo](https://prewise-take-home.vercel.app) · [Captioned walkthrough](https://github.com/dharminnagar/prewise-take-home/releases/tag/v1.0.0)
 
-The public demo starts in no-credentials mode. It uses in-memory storage and local extraction rules. Supabase and model extraction can be enabled using the setup below.
+The public demo starts in no-credentials mode. It stores a small, encrypted workspace snapshot in your browser and uses local extraction rules. Supabase and model extraction can be enabled using the setup below.
 
 ## Local setup
 
@@ -57,7 +57,7 @@ The API derives identity from a signed, HTTP-only cookie. Zod validates the JSON
 
 The application server is the only database client. The table has row-level security enabled and browser roles lack table access. The server scopes each read by the signed browser workspace before applying creator ownership or reviewer visibility. The write matches the workspace, request ID, and expected status in one operation.
 
-With both Supabase variables blank, local development uses in-memory storage and resets when the process stops. The local role selector exists for evaluation. A production system with separate real users would replace it with a trusted authentication provider and a server-side membership lookup.
+With both Supabase variables blank, local development uses in-memory storage and resets when the process stops. On Vercel the demo uses a size-limited encrypted cookie, so requests survive a reload without a hosted database. The cookie mode is intended for one evaluator at a time. Supabase provides shared, durable storage and protects concurrent updates across browser tabs and server instances. The local role selector exists for evaluation. A production system with separate real users would replace it with a trusted authentication provider and a server-side membership lookup.
 
 ## Draft suggestions
 
