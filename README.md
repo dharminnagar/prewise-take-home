@@ -1,6 +1,6 @@
 # Request Desk
 
-A small Next.js app for creating requests, submitting them for review, and recording decisions. The dashboard provides separate Creator and Reviewer views of the same demo workspace.
+A small Next.js app for creating requests, submitting them for review, and recording decisions. The dashboard provides separate Creator and Reviewer views of the same demo workspace. Creators can write a request from scratch or turn rough notes into an editable draft.
 
 ## Local setup
 
@@ -39,11 +39,32 @@ Approved, rejected, and cancelled requests are terminal. Each browser gets a pri
 | POST | `/api/session` | Choose a role using `{"role":"creator"}` or `{"role":"reviewer"}` |
 | GET | `/api/requests` | List requests visible to the current actor |
 | POST | `/api/requests` | Create a draft with `title` and `description` |
+| POST | `/api/requests/extract` | Suggest a draft from `notes` in Creator mode |
 | GET | `/api/requests/:id` | Read one visible request |
 | PATCH | `/api/requests/:id` | Apply `submit`, `approve`, `reject`, or `cancel` using the `action` field |
 
 The API derives identity from a signed, HTTP-only cookie. Zod validates the JSON payload. Errors include a machine-readable code and a message. Status updates compare the stored state to the state read by the workflow service, so simultaneous conflicting actions cannot both succeed.
 
-## Local storage and configuration
+## Supabase and deployment
 
-The local repository stores requests in memory. It requires no credentials and resets when the process stops. Set `DEMO_SESSION_SECRET` to a long, random value to keep demo cookies valid across server processes. Keep this value server-side.
+1. Open your Supabase project and run [the migration](supabase/migrations/20261217000000_create_requests.sql) in the SQL editor or with your migration workflow.
+2. Copy `.env.example` to `.env.local`. Set `SUPABASE_URL` and `SUPABASE_SECRET_KEY` to the project's API URL and server-side secret. A legacy service-role JWT is also accepted. Generate a fresh `DEMO_SESSION_SECRET` of at least 32 characters, for example with `openssl rand -hex 32`.
+3. Import this repository as a Next.js project on Vercel and set the same variables in the production environment. Deploy and check that a request still appears after refreshing or reopening the same browser session.
+
+The application server is the only database client. The table has row-level security enabled and browser roles lack table access. The server scopes each read by the signed browser workspace before applying creator ownership or reviewer visibility. The write matches the workspace, request ID, and expected status in one operation.
+
+With both Supabase variables blank, local development uses in-memory storage and resets when the process stops. The local role selector exists for evaluation. A production system with separate real users would replace it with a trusted authentication provider and a server-side membership lookup.
+
+## Draft suggestions
+
+Open **Draft from notes**, generate a suggestion, and choose **Use this suggestion** to populate the editable form fields. The response contains a title, description, category, and optional clarification questions. Suggestions never change a request or its status. Saving still goes through the standard Creator-only endpoint.
+
+Set `OPENAI_API_KEY` and optionally `OPENAI_MODEL` to enable model extraction. The backend requests a strict JSON Schema response and validates it again before returning it to the UI. The external call runs only when the creator clicks **Generate suggestion**. Without an API key, local rules suggest a title and category while preserving the source notes as the description. The UI identifies which mode is active.
+
+## Code layout
+
+- `lib/workflow.ts` defines the transition rules and role checks.
+- `lib/requests.ts` applies those rules before calling the repository.
+- `lib/repository.ts` and `lib/supabase.ts` implement the in-memory and persistent storage paths.
+- `lib/extraction.ts` handles model responses and local suggestions.
+- `app/api` handles HTTP validation, session lookup, responses, and error codes.
