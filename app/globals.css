@@ -100,3 +100,15 @@ h1, h2, h3, p { margin: 0; }
   .wordmark { font-size: .91rem; gap: 6px; }
   .role-toggle button { padding-inline: 7px; }
 }
+
+.draft-assistant { padding: 0 20px; border-bottom: 1px solid var(--line); }
+.draft-assistant summary { min-height: 42px; padding-block: 12px; color: var(--brand-strong); font-weight: 650; font-size: .86rem; cursor: pointer; }
+.assistant-form { padding-block: 4px 16px; gap: 13px; }
+.assistant-hint { margin-top: 7px; color: var(--muted); font-size: .78rem; line-height: 1.5; }
+.assistant-form .feedback { margin: 0; }
+.suggestion { padding: 14px; border-radius: 8px; background: var(--tint); display: grid; gap: 7px; }
+.suggestion h3 { overflow-wrap: anywhere; font-size: .92rem; }
+.suggestion p, .suggestion li { overflow-wrap: anywhere; white-space: pre-wrap; color: var(--muted); font-size: .82rem; line-height: 1.5; }
+.suggestion .suggestion-category { color: var(--brand-strong); font-weight: 700; text-transform: capitalize; }
+.suggestion ul { margin: 0; padding-left: 20px; }
+.suggestion button { margin-top: 3px; }

@@ -1,7 +1,10 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import { statuses, type Action, type RequestView, type Role, type Status } from "@/lib/workflow";
+import { statuses, type Action, type RequestDraft, type RequestView, type Role, type Status } from "@/lib/workflow";
+import type { ExtractionMode } from "@/lib/extraction";
+import { callApi } from "./api-client";
+import { DraftAssistant } from "./draft-assistant";
 
 const statusNames = {
   draft: "Draft", submitted: "Submitted", approved: "Approved",
@@ -18,25 +21,6 @@ const actionResults: Record<Action, string> = {
 };
 
 type Filter = Status | "all";
-type ApiFailure = { error?: { message?: string; code?: string; details?: { fieldErrors?: Record<string, string[]> } } };
-
-async function callApi<T>(url: string, method = "GET", data?: object): Promise<T> {
-  const response = await fetch(url, {
-    method,
-    ...(data ? { headers: { "Content-Type": "application/json" }, body: JSON.stringify(data) } : {}),
-    cache: "no-store",
-  });
-  if (!response.ok) {
-    const problem: ApiFailure = await response.json().catch(() => ({}));
-    throw new Error(
-      Object.values(problem.error?.details?.fieldErrors ?? {}).flat().join(" ") ||
-      problem.error?.message || "Could not reach Request Desk. Try again.",
-      { cause: problem.error?.code },
-    );
-  }
-  return response.json() as Promise<T>;
-}
-
 function StatusBadge({ status }: { status: Status }) {
   return <span className="status" data-status={status}><span aria-hidden="true" />{statusNames[status]}</span>;
 }
@@ -46,10 +30,11 @@ function shortId(id: string) {
 }
 
 export function Desk({
-  initialRole, initialRequests,
+  initialRole, initialRequests, extractionMode,
 }: {
   initialRole: Role | null;
   initialRequests: RequestView[];
+  extractionMode: ExtractionMode;
 }) {
   const [role, setRole] = useState<Role | null>(initialRole);
   const [requests, setRequests] = useState(initialRequests);
@@ -96,6 +81,13 @@ export function Desk({
 
   function startDraft() {
     setSelectedId(null);
+    requestAnimationFrame(() => document.getElementById("title")?.focus());
+  }
+
+  function applySuggestion(suggestion: RequestDraft) {
+    setTitle(suggestion.title);
+    setDescription(suggestion.description);
+    setNotice("Suggestion added to your draft. Review it before saving.");
     requestAnimationFrame(() => document.getElementById("title")?.focus());
   }
 
@@ -227,6 +219,7 @@ export function Desk({
                 ) : role === "creator" ? (
                   <>
                     <div className="panel-heading"><h2>New request</h2></div>
+                    <DraftAssistant mode={extractionMode} onUse={applySuggestion} />
                     <form className="inspector-content form" onSubmit={create}>
                       <div><label htmlFor="title">Title</label>
                         <input id="title" value={title} required maxLength={100} onChange={(event) => setTitle(event.target.value)}
