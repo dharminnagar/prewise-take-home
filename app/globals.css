@@ -1,19 +1,20 @@
 :root {
   color-scheme: light;
-  --canvas: #f7f7fa;
+  --canvas: #f5f7f7;
   --paper: #fff;
-  --ink: #181625;
-  --muted: #615e73;
-  --line: #e5e2ec;
-  --brand: #5142a2;
-  --brand-strong: #43338f;
-  --tint: #f0edfb;
-  --shadow: 0 3px 10px rgb(27 20 60 / 4%);
-  --radius: 14px;
-  font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --ink: #27363d;
+  --muted: #596a72;
+  --line: #dfe6e6;
+  --brand: #425e65;
+  --brand-strong: #304b52;
+  --tint: #eaf1ef;
+  --shadow: 0 2px 6px rgb(39 54 61 / 4%);
+  --radius: 7px;
+  font-family: "Avenir Next", Avenir, "Segoe UI", sans-serif;
 }
 * { box-sizing: border-box; }
 body { margin: 0; color: var(--ink); background: var(--canvas); }
+::selection { background: #d2e4df; color: var(--ink); }
 button, input, textarea { font: inherit; }
 button { cursor: pointer; }
 button:disabled { cursor: wait; opacity: .65; }
@@ -22,9 +23,9 @@ h1, h2, h3, p { margin: 0; }
 .container { width: min(1120px, calc(100% - 64px)); margin-inline: auto; }
 .top { background: var(--paper); border-bottom: 1px solid var(--line); }
 .top-content, .intro, .panel-heading, .perspective { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
-.top-content { min-height: 72px; }
-.wordmark { display: flex; align-items: center; gap: 11px; font-size: 1.05rem; font-weight: 750; letter-spacing: -.03em; }
-.brand { display: grid; gap: 3px; justify-items: start; align-content: center; padding-inline: 8px; width: 32px; height: 32px; color: white; background: var(--brand); border-radius: 8px; }
+.top-content { min-height: 66px; }
+.wordmark { display: flex; align-items: center; gap: 11px; font-size: 1.05rem; font-weight: 650; letter-spacing: -.03em; }
+.brand { display: grid; gap: 3px; justify-items: start; align-content: center; padding-inline: 8px; width: 32px; height: 32px; color: white; background: var(--brand); border-radius: 6px; }
 .brand i { width: 15px; height: 2px; background: currentColor; border-radius: 3px; }
 .brand i:nth-child(2) { width: 11px; }
 .brand i:nth-child(3) { width: 7px; }
@@ -32,21 +33,21 @@ h1, h2, h3, p { margin: 0; }
 .demo-label { font-size: .82rem; font-weight: 600; }
 .role-toggle { display: flex; border: 1px solid var(--line); border-radius: 9px; padding: 3px; gap: 2px; background: var(--canvas); }
 .role-toggle button, .filters button, .quiet { border: 0; min-height: 40px; padding: 0 12px; border-radius: 6px; background: transparent; color: var(--muted); font-size: .84rem; font-weight: 650; }
-.role-toggle button[aria-pressed="true"] { color: var(--ink); background: var(--paper); box-shadow: var(--shadow); }
-.main { padding-block: 47px 65px; }
+.role-toggle button[aria-pressed="true"] { color: var(--brand-strong); background: var(--tint); }
+.main { padding-block: 40px 65px; }
 .intro { margin-bottom: 29px; }
-.intro h1 { font-size: clamp(2.2rem, 4vw, 3.5rem); line-height: 1.05; letter-spacing: -.075em; font-weight: 760; }
+.intro h1 { font-size: clamp(2.2rem, 4vw, 2.55rem); line-height: 1.1; letter-spacing: -.035em; font-weight: 600; }
 .intro p { margin-top: 11px; line-height: 1.6; font-size: .97rem; }
-.card { background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); min-width: 0; }
-.button { border: 1px solid transparent; border-radius: 8px; min-height: 42px; padding: 0 15px; font-weight: 650; font-size: .88rem; white-space: nowrap; }
+.card { background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius); min-width: 0; }
+.button { border: 1px solid transparent; border-radius: 6px; min-height: 42px; padding: 0 15px; font-weight: 650; font-size: .88rem; white-space: nowrap; }
 .primary { background: var(--brand); border-color: var(--brand); color: white; }
 .primary:hover:not(:disabled) { background: var(--brand-strong); }
 .secondary { background: var(--paper); border-color: var(--line); color: var(--ink); }
 .secondary:hover:not(:disabled), .quiet:hover:not(:disabled), .filters button:hover { background: var(--canvas); }
-.metrics { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 15px; margin-bottom: 21px; }
+.metrics { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-bottom: 20px; }
 .metric { padding: 16px 19px; display: grid; gap: 7px; }
 .metric span { color: var(--muted); font-weight: 650; font-size: .84rem; }
-.metric strong { font-size: 1.8rem; letter-spacing: -.05em; font-variant-numeric: tabular-nums; }
+.metric strong { font-size: 1.65rem; font-weight: 600; letter-spacing: -.035em; font-variant-numeric: tabular-nums; }
 .columns { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr); gap: 18px; align-items: start; }
 .panel-heading { min-height: 63px; border-bottom: 1px solid var(--line); padding: 8px 19px; }
 .panel-heading h2, .inspector h2 { font-size: 1.05rem; letter-spacing: -.025em; }
@@ -62,9 +63,9 @@ h1, h2, h3, p { margin: 0; }
 .request-row strong { font-size: .93rem; font-weight: 650; }
 .request-row small, .request-id { color: var(--muted); font: 650 .7rem ui-monospace, monospace; margin-bottom: 5px; }
 .chevron { color: var(--muted); font-size: 1.1rem; }
-.status { --status-bg: #eeedf2; --status-ink: #534d62; display: inline-flex; gap: 6px; width: max-content; align-items: center; padding: 5px 8px; border-radius: 6px; background: var(--status-bg); color: var(--status-ink); font-weight: 700; line-height: 1; font-size: .73rem; }
+.status { --status-bg: #edf1f1; --status-ink: #52636a; display: inline-flex; gap: 6px; width: max-content; align-items: center; padding: 5px 8px; border-radius: 6px; background: var(--status-bg); color: var(--status-ink); font-weight: 700; line-height: 1; font-size: .73rem; }
 .status span { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
-.status[data-status="submitted"] { --status-bg: #f3edfd; --status-ink: #624297; }
+.status[data-status="submitted"] { --status-bg: #eaf1ef; --status-ink: #355b53; }
 .status[data-status="approved"] { --status-bg: #e6f6ed; --status-ink: #236347; }
 .status[data-status="rejected"] { --status-bg: #fae9ed; --status-ink: #8c2945; }
 .empty, .welcome { display: grid; justify-items: center; text-align: center; gap: 11px; padding: 36px 18px 40px; }
