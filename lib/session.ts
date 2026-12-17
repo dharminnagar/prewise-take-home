@@ -8,8 +8,11 @@ const cookieName = "prewise-workspace";
 const localState = globalThis as typeof globalThis & { prewiseSessionKey?: Buffer };
 
 function sign(value: string) {
-  const configured = process.env.DEMO_SESSION_SECRET;
-  const key = configured ?? (localState.prewiseSessionKey ??= randomBytes(32));
+  const configured = process.env.DEMO_SESSION_SECRET?.trim();
+  if ((process.env.SUPABASE_URL || process.env.VERCEL === "1") && (!configured || configured.length < 32)) {
+    throw new Error("Configure a stable DEMO_SESSION_SECRET of at least 32 characters.");
+  }
+  const key = configured || (localState.prewiseSessionKey ??= randomBytes(32));
   return createHmac("sha256", key).update(value).digest();
 }
 
@@ -39,13 +42,13 @@ export async function readActor(): Promise<Actor | null> {
   return claims ? demoActor(claims.role, claims.workspaceId) : null;
 }
 
-export async function chooseRole(role: Role) {
+export async function chooseRole(role: Role, secure: boolean) {
   const jar = await cookies();
   const workspaceId = (await readClaims())?.workspaceId ?? randomUUID();
   const claims = { workspaceId, role, expiresAt: Date.now() + ageSeconds * 1000 };
   const value = Buffer.from(JSON.stringify(claims)).toString("base64url");
   jar.set(cookieName, `${value}.${sign(value).toString("base64url")}`, {
-    httpOnly: true, sameSite: "lax", secure: process.env.VERCEL === "1",
+    httpOnly: true, sameSite: "lax", secure,
     path: "/", maxAge: ageSeconds,
   });
   return demoActor(role, workspaceId);

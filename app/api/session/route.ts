@@ -14,7 +14,7 @@ export function POST(request: Request) {
   return handle(async () => {
     const parsed = await readInput(request, sessionInput);
     if (parsed.response) return parsed.response;
-    const actor = await chooseRole(parsed.data.role);
+    const actor = await chooseRole(parsed.data.role, new URL(request.url).protocol === "https:");
     return Response.json({ role: actor.role });
   });
 }
