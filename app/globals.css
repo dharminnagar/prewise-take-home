@@ -25,6 +25,9 @@ h1, h2, h3, p { margin: 0; }
 .top-content, .intro, .panel-heading, .perspective { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
 .top-content { min-height: 66px; }
 .wordmark { display: flex; align-items: center; gap: 11px; font-size: 1.05rem; font-weight: 650; letter-spacing: -.03em; }
+.brand-copy { display: grid; gap: 2px; }
+.attribution { color: var(--muted); font-size: .7rem; font-weight: 400; letter-spacing: normal; white-space: nowrap; }
+.attribution a { color: var(--brand-strong); text-decoration-thickness: 1px; text-underline-offset: 2px; }
 .brand { display: grid; gap: 3px; justify-items: start; align-content: center; padding-inline: 8px; width: 32px; height: 32px; color: white; background: var(--brand); border-radius: 6px; }
 .brand i { width: 15px; height: 2px; background: currentColor; border-radius: 3px; }
 .brand i:nth-child(2) { width: 11px; }

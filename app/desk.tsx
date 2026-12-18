@@ -124,7 +124,9 @@ export function Desk({
         <div className="container top-content">
           <div className="wordmark">
             <span className="brand" aria-hidden="true"><i /><i /><i /></span>
-            <span>Request Desk</span>
+            <span className="brand-copy"><span>Request Desk</span>
+              <span className="attribution">Made by <a href="https://dharmin.xyz/">Dharmin Nagar</a></span>
+            </span>
           </div>
           <div className="perspective">
             <span className="demo-label">Demo role</span>
